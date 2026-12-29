@@ -7,7 +7,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
-
+import asyncio
 from backend import run_travel_agent
 import nest_asyncio
 nest_asyncio.apply
@@ -62,7 +62,7 @@ async def travel_planner(request_data: TravelRequest):
                 }
             )
 
-        result = run_travel_agent(
+        result = await asyncio.to_thread(run_travel_agent,
             user_input=user_message,
             thread_id=request_data.thread_id
         )

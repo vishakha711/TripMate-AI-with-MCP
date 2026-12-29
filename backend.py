@@ -25,7 +25,7 @@ from langchain_core.messages import (
 from langchain_groq import ChatGroq
 # from tools.tavily_tool import tavily_search
 # from tools.flight_tool import search_flights
-from mcp_client import tavily_mcp_search,aviation_mcp_call
+from mcp_client import tavily_mcp_search,aviation_mcp_call,weather_mcp_search,forecast_mcp_search,extract_destination
 
 def get_database_url():
     database_url = os.getenv("DATABASE_URL")
@@ -53,9 +53,13 @@ if not GROQ_API_KEY:
 
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
-    api_key=GROQ_API_KEY
+    api_key=GROQ_API_KEY,
+    max_tokens=3000,
+    reasoning_effort="low",
+    max_retries=5,
 )
-
+def trim(data, limit):
+    return str(data)[:limit]
 
 # =========================
 # State
@@ -179,7 +183,7 @@ def hotel_agent(state: TravelState):
     hotel_results = asyncio.run(tavily_mcp_search(query))
 
     return {
-        "hotel_results": hotel_results,
+        "hotel_results": trim(hotel_results,4000),
         "messages": [
             AIMessage(content="Hotel information fetched.")
         ],
@@ -265,13 +269,13 @@ User Request:
 {state['user_query']}
 
 Flights:
-{state['flight_results']}
+{trim(state['flight_results'],1500)}
 
 Hotels:
-{state['hotel_results']}
+{trim(state['hotel_results'],1500)}
 
 Itinerary:
-{state['itinerary']}
+{trim(state['itinerary'],6000)}
 
 Format the final answer beautifully using these sections:
 
